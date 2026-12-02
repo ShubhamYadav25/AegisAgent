@@ -7,6 +7,8 @@ sqlglot>=26.0
 sqlalchemy[asyncio]>=2.0
 asyncpg>=0.29
 pytest-asyncio>=0.23
+langgraph>=0.2
+langchain-ollama>=0.2
 
 [dev]
 pytest<9,>=8.3
@@ -19,3 +21,5 @@ sqlglot>=26.0
 sqlalchemy[asyncio]>=2.0
 asyncpg>=0.29
 pytest-asyncio>=0.23
+langgraph>=0.2
+langchain-ollama>=0.2

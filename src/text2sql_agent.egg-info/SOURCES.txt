@@ -3,6 +3,11 @@ pyproject.toml
 src/app/__init__.py
 src/app/config.py
 src/app/main.py
+src/app/agent/__init__.py
+src/app/agent/graph.py
+src/app/agent/llm.py
+src/app/agent/prompts.py
+src/app/agent/state.py
 src/app/db/__init__.py
 src/app/db/executor.py
 src/app/sql/__init__.py
@@ -17,7 +22,9 @@ src/text2sql_agent.egg-info/SOURCES.txt
 src/text2sql_agent.egg-info/dependency_links.txt
 src/text2sql_agent.egg-info/requires.txt
 src/text2sql_agent.egg-info/top_level.txt
+tests/test_agent.py
 tests/test_db_executor.py
+tests/test_db_executor_postgres.py
 tests/test_health.py
 tests/test_sql_guard.py
 tests/test_sql_pipeline.py
