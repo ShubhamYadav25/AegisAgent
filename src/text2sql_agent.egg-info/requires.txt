@@ -3,6 +3,7 @@ uvicorn[standard]<1,>=0.30
 pydantic<3,>=2.8
 pydantic-settings<3,>=2.4
 PyYAML>=6.0
+sqlglot>=26.0
 
 [dev]
 pytest<9,>=8.3
@@ -11,3 +12,4 @@ ruff<1,>=0.6
 mypy<2,>=1.11
 pre-commit<5,>=3.8
 PyYAML>=6.0
+sqlglot>=26.0

@@ -13,6 +13,7 @@ dependencies = [
   "pydantic>=2.8,<3",
   "pydantic-settings>=2.4,<3",
       "PyYAML>=6.0",
+      "sqlglot>=26.0",
 
 ]
 
@@ -24,6 +25,7 @@ dev = [
   "mypy>=1.11,<2",
   "pre-commit>=3.8,<5",
       "PyYAML>=6.0",
+      "sqlglot>=26.0",
 
 ]
 

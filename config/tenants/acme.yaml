@@ -8,7 +8,8 @@ allowed_schemas:
   - logistics
 
 tables:
-  - name: shipments
+  - schema_name: logistics
+    name: shipments
     description: Shipment records and their current delivery state.
     columns:
       - name: shipment_id
@@ -20,7 +21,8 @@ tables:
       - name: destination_country
         description: ISO country code for the destination.
 
-  - name: customers
+  - schema_name: logistics
+    name: customers
     description: Customer accounts that create shipments.
     columns:
       - name: customer_id

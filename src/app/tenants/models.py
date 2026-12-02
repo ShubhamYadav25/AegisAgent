@@ -1,4 +1,10 @@
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 class ColumnConfig(BaseModel):
@@ -6,27 +12,26 @@ class ColumnConfig(BaseModel):
 
     name: str = Field(
         min_length=1,
-        pattern=r"^[A-Za-z_][A-Za-z0-9_]*$"
+        pattern=r"^[A-Za-z_][A-Za-z0-9_]*$",
     )
 
-    description: str = Field(
-        min_length=1,
-        max_length=500
-    )
+    description: str = Field(min_length=1, max_length=500)
 
 
 class TableConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    name: str = Field(
+    schema_name: str = Field(
         min_length=1,
-        pattern=r"^[A-Za-z_][A-Za-z0-9_]*$"
+        pattern=r"^[A-Za-z_][A-Za-z0-9_]*$",
     )
 
-    description: str = Field(
+    name: str = Field(
         min_length=1,
-        max_length=1000
+        pattern=r"^[A-Za-z_][A-Za-z0-9_]*$",
     )
+
+    description: str = Field(min_length=1, max_length=1000)
 
     columns: tuple[ColumnConfig, ...] = Field(min_length=1)
 
@@ -34,13 +39,13 @@ class TableConfig(BaseModel):
     @classmethod
     def unique_column_names(
         cls,
-        columns: tuple[ColumnConfig, ...]
+        columns: tuple[ColumnConfig, ...],
     ) -> tuple[ColumnConfig, ...]:
 
         names = [column.name.casefold() for column in columns]
 
         if len(names) != len(set(names)):
-            raise ValueError("Column names must be unique within a table")
+            raise ValueError("Duplicate column names")
 
         return columns
 
@@ -51,48 +56,35 @@ class TenantConfig(BaseModel):
     tenant_id: str = Field(
         min_length=2,
         max_length=64,
-        pattern=r"^[a-z0-9][a-z0-9_-]*$"
+        pattern=r"^[a-z0-9][a-z0-9_-]*$",
     )
 
-    display_name: str = Field(
-        min_length=1,
-        max_length=120
-    )
+    display_name: str = Field(min_length=1, max_length=120)
 
     database_url_env: str = Field(
         min_length=2,
-        pattern=r"^[A-Z][A-Z0-9_]*$"
+        pattern=r"^[A-Z][A-Z0-9_]*$",
     )
 
     allowed_schemas: tuple[str, ...] = Field(min_length=1)
 
     tables: tuple[TableConfig, ...] = Field(min_length=1)
 
-    max_rows: int = Field(
-        default=100,
-        ge=1,
-        le=1000
-    )
+    max_rows: int = Field(default=100, ge=1, le=1000)
 
-    query_timeout_seconds: int = Field(
-        default=10,
-        ge=1,
-        le=60
-    )
+    query_timeout_seconds: int = Field(default=10, ge=1, le=60)
 
     @field_validator("allowed_schemas")
     @classmethod
     def unique_schemas(
         cls,
-        schemas: tuple[str, ...]
+        schemas: tuple[str, ...],
     ) -> tuple[str, ...]:
 
-        if len(schemas) != len(set(s.casefold() for s in schemas)):
-            raise ValueError("Allowed schema names must be unique")
+        normalized = [schema.casefold() for schema in schemas]
 
-        for schema in schemas:
-            if not schema or not schema.replace("_", "").isalnum():
-                raise ValueError(f"Invalid schema name: {schema!r}")
+        if len(normalized) != len(set(normalized)):
+            raise ValueError("Duplicate schema names")
 
         return schemas
 
@@ -100,12 +92,32 @@ class TenantConfig(BaseModel):
     @classmethod
     def unique_table_names(
         cls,
-        tables: tuple[TableConfig, ...]
+        tables: tuple[TableConfig, ...],
     ) -> tuple[TableConfig, ...]:
 
-        names = [table.name.casefold() for table in tables]
+        names = [
+            (table.schema_name.casefold(), table.name.casefold())
+            for table in tables
+        ]
 
         if len(names) != len(set(names)):
-            raise ValueError("Table names must be unique within a tenant")
+            raise ValueError("Duplicate table names within a schema")
 
         return tables
+
+    @model_validator(mode="after")
+    def validate_table_schemas(self) -> "TenantConfig":
+
+        allowed = {
+            schema.casefold()
+            for schema in self.allowed_schemas
+        }
+
+        for table in self.tables:
+            if table.schema_name.casefold() not in allowed:
+                raise ValueError(
+                    f"Table {table.name} belongs to schema "
+                    f"{table.schema_name}, which is not allowed"
+                )
+
+        return self

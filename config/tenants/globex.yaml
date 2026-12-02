@@ -6,7 +6,8 @@ allowed_schemas:
   - support
 
 tables:
-  - name: tickets
+  - schema_name: support
+    name: tickets
     description: Customer support tickets.
     columns:
       - name: ticket_id
