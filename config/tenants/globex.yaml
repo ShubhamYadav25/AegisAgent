@@ -1,0 +1,22 @@
+tenant_id: globex
+display_name: Globex Support
+database_url_env: GLOBEX_DATABASE_URL
+
+allowed_schemas:
+  - support
+
+tables:
+  - name: tickets
+    description: Customer support tickets.
+    columns:
+      - name: ticket_id
+        description: Unique support ticket identifier.
+      - name: priority
+        description: Ticket priority.
+      - name: status
+        description: Current ticket status.
+      - name: created_at
+        description: Timestamp when the ticket was opened.
+
+max_rows: 50
+query_timeout_seconds: 8

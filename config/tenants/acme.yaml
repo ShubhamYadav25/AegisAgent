@@ -1,0 +1,32 @@
+tenant_id: acme
+display_name: Acme Logistics
+
+# This is the environment-variable name, not the database password.
+database_url_env: ACME_DATABASE_URL
+
+allowed_schemas:
+  - logistics
+
+tables:
+  - name: shipments
+    description: Shipment records and their current delivery state.
+    columns:
+      - name: shipment_id
+        description: Unique shipment identifier.
+      - name: status
+        description: Current shipment status.
+      - name: created_at
+        description: Timestamp when the shipment was created.
+      - name: destination_country
+        description: ISO country code for the destination.
+
+  - name: customers
+    description: Customer accounts that create shipments.
+    columns:
+      - name: customer_id
+        description: Unique customer identifier.
+      - name: customer_name
+        description: Display name of the customer.
+
+max_rows: 100
+query_timeout_seconds: 10
