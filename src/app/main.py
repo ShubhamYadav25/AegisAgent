@@ -12,6 +12,9 @@ from app.tenants.registry import TenantRegistry
 from app.tenants.models import TenantConfig
 
 import os
+from app.observability.audit import AuditRepository
+from app.observability.logging_config import configure_logging
+from app.observability.middleware import request_id_middleware
 
 from app.memory.repository import ConversationRepository
 
@@ -35,6 +38,10 @@ def create_app() -> FastAPI:
         version="1.0.0",
     )
 
+    configure_logging()
+
+    app.middleware("http")(request_id_middleware)
+    
     memory_database_url = os.getenv(
     "TEXT2SQL_MEMORY_DATABASE_URL",
     "sqlite+aiosqlite:///./text2sql_memory.db",
@@ -42,6 +49,14 @@ def create_app() -> FastAPI:
 
     memory_repository = ConversationRepository(memory_database_url)
     app.state.memory_repository = memory_repository
+    
+    audit_database_url = os.getenv(
+    "TEXT2SQL_AUDIT_DATABASE_URL",
+    memory_database_url,
+)
+
+    audit_repository = AuditRepository(audit_database_url)
+    app.state.audit_repository = audit_repository
     
     # Use your existing registry initialization and config path.
     tenant_registry = TenantRegistry(load_tenants())
@@ -64,11 +79,13 @@ def create_app() -> FastAPI:
     @app.on_event("startup")
     async def startup() -> None:
         await memory_repository.initialize()
+        await audit_repository.initialize()
 
 
     @app.on_event("shutdown")
     async def shutdown() -> None:
         await memory_repository.close()
+        await audit_repository.close()
 
 
 app = create_app()
