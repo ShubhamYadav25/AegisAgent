@@ -11,6 +11,9 @@ from app.api.routes import router
 from app.tenants.registry import TenantRegistry
 from app.tenants.models import TenantConfig
 
+import os
+
+from app.memory.repository import ConversationRepository
 
 def load_tenants() -> dict[str, TenantConfig]:
     tenants_dir = Path(__file__).resolve().parents[2] / "config" / "tenants"
@@ -32,6 +35,14 @@ def create_app() -> FastAPI:
         version="1.0.0",
     )
 
+    memory_database_url = os.getenv(
+    "TEXT2SQL_MEMORY_DATABASE_URL",
+    "sqlite+aiosqlite:///./text2sql_memory.db",
+)
+
+    memory_repository = ConversationRepository(memory_database_url)
+    app.state.memory_repository = memory_repository
+    
     # Use your existing registry initialization and config path.
     tenant_registry = TenantRegistry(load_tenants())
 
@@ -49,6 +60,15 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     return app
+
+    @app.on_event("startup")
+    async def startup() -> None:
+        await memory_repository.initialize()
+
+
+    @app.on_event("shutdown")
+    async def shutdown() -> None:
+        await memory_repository.close()
 
 
 app = create_app()

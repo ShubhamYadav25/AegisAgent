@@ -9,6 +9,7 @@ asyncpg>=0.29
 pytest-asyncio>=0.23
 langgraph>=0.2
 langchain-ollama>=0.2
+aiosqlite>=0.20
 
 [dev]
 pytest<9,>=8.3
@@ -23,3 +24,4 @@ asyncpg>=0.29
 pytest-asyncio>=0.23
 langgraph>=0.2
 langchain-ollama>=0.2
+aiosqlite>=0.20

@@ -6,6 +6,7 @@ from pydantic import ValidationError
 
 from app.tenants.models import TenantConfig
 
+from typing import Any, cast
 
 class TenantConfigurationError(RuntimeError):
     """Raised when tenant configuration is missing or invalid."""
@@ -14,7 +15,7 @@ class TenantConfigurationError(RuntimeError):
 class TenantRegistry:
 
     def __init__(self, tenants: dict[str, TenantConfig]) -> None:
-        self._tenants = dict(tenants)
+        self._tenants: dict[str, TenantConfig] = tenants
 
     @classmethod
     def from_directory(cls, directory: Path) -> "TenantRegistry":

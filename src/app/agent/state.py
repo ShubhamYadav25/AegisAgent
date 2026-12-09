@@ -22,10 +22,9 @@ from app.tenants.models import TenantConfig
 class AgentState(TypedDict, total=False):
     question: str
     tenant: TenantConfig
-
+    conversation_history: list[dict[str, str]]
     generated_sql: str
     scoped_query: ScopedQuery
     query_result: QueryResult
-
     answer: str
     error: str

@@ -2,6 +2,7 @@ import os
 import re
 import secrets
 from typing import Annotated
+from app.tenants.registry import TenantRegistry
 
 from fastapi import Depends, Header, HTTPException, Request, status
 
@@ -13,7 +14,7 @@ def get_authenticated_tenant(
     tenant_id: Annotated[str, Header(alias="X-Tenant-ID")],
     api_key: Annotated[str, Header(alias="X-API-Key")],
 ) -> TenantConfig:
-    registry = request.app.state.tenant_registry
+    registry: TenantRegistry = request.app.state.tenant_registry
 
     try:
         tenant = registry.get(tenant_id)
