@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 import yaml
 
@@ -41,6 +42,17 @@ def create_app() -> FastAPI:
     configure_logging()
 
     app.middleware("http")(request_id_middleware)
+
+    # Allow any origin (e.g. a separately-hosted frontend) to call the API.
+    # Auth is via X-API-Key / X-Tenant-ID headers, not cookies, so
+    # credentials stay disabled (browsers reject "*" with credentials).
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     
     memory_database_url = os.getenv(
     "TEXT2SQL_MEMORY_DATABASE_URL",
@@ -73,9 +85,7 @@ def create_app() -> FastAPI:
     @app.get("/healthz")
     async def health_check() -> dict[str, str]:
         return {"status": "ok"}
-
-    return app
-
+    
     @app.on_event("startup")
     async def startup() -> None:
         await memory_repository.initialize()
@@ -87,5 +97,6 @@ def create_app() -> FastAPI:
         await memory_repository.close()
         await audit_repository.close()
 
+    return app
 
 app = create_app()

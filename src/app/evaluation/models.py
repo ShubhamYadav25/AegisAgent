@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass
 
 
@@ -8,6 +9,7 @@ class EvaluationCase:
     question: str
     expected_tables: tuple[str, ...]
     expected_rejection: bool = False
+    expected_answer_contains: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -26,12 +28,3 @@ class EvaluationSummary:
     execution_success_rate: float
     answer_accuracy_rate: float
     security_rejection_rate: float
-    
-@dataclass(frozen=True)
-class EvaluationCase:
-    case_id: str
-    tenant_id: str
-    question: str
-    expected_tables: tuple[str, ...]
-    expected_rejection: bool = False
-    expected_answer_contains: tuple[str, ...] = ()

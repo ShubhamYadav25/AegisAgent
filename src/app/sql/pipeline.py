@@ -1,5 +1,6 @@
 from app.sql.guard import SQLGuard
-from app.sql.scoper import SQLScoper, ScopedQuery
+from app.sql.normalizer import normalize_query
+from app.sql.scoper import ScopedQuery, SQLScoper
 from app.tenants.models import TenantConfig
 
 
@@ -15,9 +16,13 @@ class SQLSafetyPipeline:
         tenant: TenantConfig,
     ) -> ScopedQuery:
 
+        # Step 0: Fill in tenant-unique schema/alias/qualifiers.
+        # The guard below remains the authority and still runs in full.
+        normalized_sql = normalize_query(sql, tenant)
+
         # Step 1: Validate the SQL.
         validated_query = self._guard.validate(
-            sql=sql,
+            sql=normalized_sql,
             tenant=tenant,
         )
 

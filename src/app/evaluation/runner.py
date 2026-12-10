@@ -1,6 +1,5 @@
-from typing import Any
-
 from app.agent.graph import TextToSQLAgent
+from app.agent.state import AgentState
 from app.evaluation.models import EvaluationCase, EvaluationResult
 from app.tenants.registry import TenantRegistry
 
@@ -17,7 +16,7 @@ async def run_evaluation(
         try:
             tenant = registry.get(case.tenant_id)
 
-            output: dict[str, Any] = await agent.run(
+            output: AgentState = await agent.run(
                 question=case.question,
                 tenant=tenant,
                 conversation_history=[],

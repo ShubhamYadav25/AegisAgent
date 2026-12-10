@@ -33,6 +33,13 @@ SECURITY RULES:
 17. Use previous messages only to resolve references in the current question.
 18. The current question and tenant schema must determine the query.
 
+FORMAT EXAMPLE (substitute schema, table, alias, and columns
+from the supplied schema; do not copy the placeholders):
+
+SELECT <alias>.<column> FROM <schema>.<table> AS <alias> LIMIT 5
+
+Invalid: SELECT <column> FROM <table> LIMIT 5
+
 OUTPUT FORMAT:
 
 Return only SQL.

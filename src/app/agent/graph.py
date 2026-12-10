@@ -1,18 +1,18 @@
 
 import json
+import logging
 import re
-from typing import Any
-from unittest import result
+from typing import Any, cast
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.graph import END, START, StateGraph
-from typing import Any, cast
 
 from app.agent.prompts import (
     ANSWER_SYSTEM_PROMPT,
     SQL_GENERATION_SYSTEM_PROMPT,
 )
+from app.agent.schema_retriever import SchemaRetriever
 from app.agent.state import AgentState
 from app.db.executor import (
     DatabaseExecutionError,
@@ -21,7 +21,7 @@ from app.db.executor import (
 from app.sql.guard import SQLGuardError
 from app.sql.pipeline import SQLSafetyPipeline
 
-from app.agent.schema_retriever import SchemaRetriever
+logger = logging.getLogger(__name__)
 
 
 class TextToSQLAgent:
@@ -138,6 +138,7 @@ class TextToSQLAgent:
             }
 
         except Exception:
+            logger.exception("SQL generation failed")
             return {
                 "error": "The SQL generation service failed."
             }
@@ -168,7 +169,12 @@ class TextToSQLAgent:
                 "query_result": result,
             }
 
-        except SQLGuardError:
+        except SQLGuardError as exc:
+            logger.warning(
+                "Generated SQL rejected by guard: %s | sql=%s",
+                exc,
+                state.get("generated_sql"),
+            )
             return {
                 "error": (
                     "The generated SQL did not pass "
@@ -177,11 +183,13 @@ class TextToSQLAgent:
             }
 
         except DatabaseExecutionError:
+            logger.exception("Database query execution failed")
             return {
                 "error": "The database query could not be executed."
             }
 
         except Exception:
+            logger.exception("Unexpected query execution error")
             return {
                 "error": "An unexpected query execution error occurred."
             }
