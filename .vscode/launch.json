@@ -1,0 +1,65 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug API (uvicorn :8001)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "uvicorn",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": false,
+            "console": "integratedTerminal",
+            "stopOnEntry": false,
+            "env": {
+                "PYTHONPATH": "src",
+                "ACME_DATABASE_URL": "${env:ACME_DATABASE_URL}",
+                "GLOBEX_DATABASE_URL": "${env:GLOBEX_DATABASE_URL}",
+                "TEXT2SQL_API_KEY_ACME": "${env:TEXT2SQL_API_KEY_ACME}",
+                "TEXT2SQL_API_KEY_GLOBEX": "${env:TEXT2SQL_API_KEY_GLOBEX}"
+            },
+            "args": [
+                "app.main:app",
+                "--host", "127.0.0.1",
+                "--port", "8001"
+            ]
+        },
+        {
+            "name": "Debug Current Test File (pytest)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": false,
+            "console": "integratedTerminal",
+            "stopOnEntry": false,
+            "env": {
+                "PYTHONPATH": "src",
+                "ACME_DATABASE_URL": "${env:ACME_DATABASE_URL}",
+                "TEXT2SQL_API_KEY_ACME": "${env:TEXT2SQL_API_KEY_ACME}"
+            },
+            "args": [
+                "${file}",
+                "-xvs"
+            ]
+        },
+        {
+            "name": "Debug All Tests (pytest)",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "cwd": "${workspaceFolder}",
+            "justMyCode": false,
+            "console": "integratedTerminal",
+            "stopOnEntry": false,
+            "env": {
+                "PYTHONPATH": "src",
+                "ACME_DATABASE_URL": "${env:ACME_DATABASE_URL}",
+                "TEXT2SQL_API_KEY_ACME": "${env:TEXT2SQL_API_KEY_ACME}"
+            },
+            "args": [
+                "tests",
+                "-xvs"
+            ]
+        }
+    ]
+}
